@@ -46,11 +46,11 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/api/v1/users/ops)" = "410"
           for port in 8000 8001; do
             curl -fs -X POST "http://127.0.0.1:$port/api/v2/auth/register" -H 'Content-Type: application/json' \
-              -d '{"username":"ci","password":"ci-password","full_name":"CI","email":"ci@lab.test"}' >/dev/null
+              -d '{"username":"ci_user","password":"ci-password","full_name":"CI","email":"ci@lab.test"}' >/dev/null
           done
           token() {
             curl -fs -X POST "http://127.0.0.1:$1/api/v2/auth/login" -H 'Content-Type: application/json' \
-              -d '{"username":"ci","password":"ci-password"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])'
+              -d '{"username":"ci_user","password":"ci-password"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])'
           }
           curl -fs http://127.0.0.1:8000/api/v2/accounts/2 -H "Authorization: Bearer $(token 8000)" | grep -q 'LL{api1_'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/api/v2/accounts/2 \
