@@ -22,7 +22,7 @@ With Docker (both modes, side by side):
 git clone https://github.com/kazeemabubakri20255-prog/ledgerline
 cd ledgerline
 docker compose up --build
-# vulnerable: http://127.0.0.1:8000   secure: http://127.0.0.1:8001
+# vulnerable: http://127.0.0.1:8000   secure: http://127.0.0.1:8001   attacker page: http://127.0.0.1:9000
 ```
 
 Or with Python 3.11+:
@@ -33,7 +33,8 @@ ledgerline                              # vulnerable mode on 127.0.0.1:8000
 LEDGERLINE_MODE=secure ledgerline       # secure mode
 ```
 
-Interactive API docs are at `/docs`. Start by registering yourself:
+Interactive API docs are at `/docs`, and a small wallet web page is at `/app/` (it signs in with a session
+cookie). Start by registering yourself:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/v2/auth/register -H 'Content-Type: application/json' \
@@ -73,12 +74,15 @@ naming the risk. Search for `API7` to find both halves of the SSRF challenge, fo
 ```
 ledgerline/
   app.py              app factory, error handling (API8), CORS (API8), flag checker
-  auth.py             tokens and login (API2)
+  auth.py             tokens, login (API2), session cookies and CSRF checks
+  web/                the wallet page (/app/)
+  attacker/           the API8 attacker page, served on another origin
   routes/core.py      registration, profiles (API3), accounts (API1), history (API4)
   routes/business.py  admin (API5), coupons (API6), avatars (API7), v1 (API9), webhooks (API10)
   db.py               in-memory SQLite and fictional seed data
   flags.py            flags derived from a per-install seed
 tests/                one test per exploit, in each mode
+scripts/              browser_check.py: the API8 attack in real Chromium
 ```
 
 ## Configuration
