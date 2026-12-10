@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Totally normal giveaway</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; }
+    pre { background: #8881; padding: 14px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; }
+    .stolen { color: #b4442c; } .blocked { color: #1f6f5c; }
+  </style>
+</head>
+<body>
+  <h1>Claim your free airtime</h1>
+  <p>
+    This page is the <strong>attacker</strong> in Ledgerline's API8 challenge. It runs on a different
+    origin from the wallet and, while you're signed in to the wallet, tries to read your data with
+    <code>fetch(…, { credentials: "include" })</code>.
+  </p>
+  <p>Target: <code id="target"></code> (change it with <code>?target=</code>)</p>
+  <h2 id="verdict">Trying…</h2>
+  <pre id="out"></pre>
+  <script src="/attack.js"></script>
+</body>
+</html>
