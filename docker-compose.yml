@@ -13,3 +13,11 @@ services:
       LEDGERLINE_MODE: secure
     ports:
       - "127.0.0.1:8001:8000"
+  attacker:
+    # The API8 attacker page: another origin that tries to read the wallet with your cookies.
+    build: .
+    command: ["python", "-m", "ledgerline.attacker"]
+    environment:
+      ATTACKER_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:9000:9000"

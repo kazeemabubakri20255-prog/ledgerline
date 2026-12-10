@@ -26,6 +26,19 @@ jobs:
       - name: Every exploit works in vulnerable mode and fails in secure mode
         run: pytest -q
 
+  browser:
+    # The API8 CORS attack in real Chromium: stolen from the vulnerable build, blocked by the secure one.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install . playwright
+      - run: playwright install --with-deps chromium
+      - run: python scripts/browser_check.py vulnerable
+      - run: python scripts/browser_check.py secure
+
   docker:
     # Build the image, start both modes with docker compose, and exploit API1 and API9 over real HTTP.
     runs-on: ubuntu-latest
