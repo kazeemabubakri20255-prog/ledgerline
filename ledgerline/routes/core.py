@@ -55,6 +55,18 @@ def login(body: Login, c: Ctx = Depends(ctx)) -> dict:
     return {"token": auth.login(c.settings, c.db, body.username, body.password), "token_type": "bearer"}
 
 
+@router.post("/auth/session")
+def start_session(body: Login, response: Response, c: Ctx = Depends(ctx)) -> dict:
+    """Browser login for the wallet page: the token goes into an HttpOnly cookie."""
+    token = auth.login(c.settings, c.db, body.username, body.password)
+    return {"csrf_token": auth.start_session(c.settings, response, token)}
+
+
+@router.delete("/auth/session", status_code=204)
+def end_session(response: Response) -> None:
+    auth.end_session(response)
+
+
 # ---- profiles (API3) --------------------------------------------------------------------------
 
 PUBLIC_PROFILE = ("username", "full_name")
