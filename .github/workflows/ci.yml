@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: Every exploit works in vulnerable mode and fails in secure mode
+        run: pytest -q
+
+  docker:
+    # Build the image, start both modes with docker compose, and exploit API1 and API9 over real HTTP.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - name: Wait for both containers
+        run: |
+          for port in 8000 8001; do
+            for i in $(seq 30); do curl -fs "http://127.0.0.1:$port/" >/dev/null && break; sleep 1; done
+          done
+      - name: The container doesn't run as root
+        run: test "$(docker compose exec -T vulnerable whoami)" = "ledgerline"
+      - name: Vulnerable mode leaks, secure mode doesn't
+        run: |
+          set -e
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/users/ops)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/api/v1/users/ops)" = "410"
+          for port in 8000 8001; do
+            curl -fs -X POST "http://127.0.0.1:$port/api/v2/auth/register" -H 'Content-Type: application/json' \
+              -d '{"username":"ci","password":"ci-password","full_name":"CI","email":"ci@lab.test"}' >/dev/null
+          done
+          token() {
+            curl -fs -X POST "http://127.0.0.1:$1/api/v2/auth/login" -H 'Content-Type: application/json' \
+              -d '{"username":"ci","password":"ci-password"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])'
+          }
+          curl -fs http://127.0.0.1:8000/api/v2/accounts/2 -H "Authorization: Bearer $(token 8000)" | grep -q 'LL{api1_'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8001/api/v2/accounts/2 \
+            -H "Authorization: Bearer $(token 8001)")" = "404"
+      - if: always()
+        run: docker compose logs

@@ -1,0 +1,15 @@
+# Two copies side by side: break one, compare against the other.
+# Both are published on 127.0.0.1 only. Never expose this lab to a network.
+services:
+  vulnerable:
+    build: .
+    environment:
+      LEDGERLINE_MODE: vulnerable
+    ports:
+      - "127.0.0.1:8000:8000"
+  secure:
+    build: .
+    environment:
+      LEDGERLINE_MODE: secure
+    ports:
+      - "127.0.0.1:8001:8000"
