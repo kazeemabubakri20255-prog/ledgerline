@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerline wallet</title>
+  <link rel="stylesheet" href="/app/wallet.css">
+  <script src="/app/wallet.js" defer></script>
+</head>
+<body>
+  <header>
+    <strong>Ledgerline</strong>
+    <span id="mode" class="mode"></span>
+  </header>
+
+  <main>
+    <section id="login-view" hidden>
+      <h1>Sign in</h1>
+      <p class="muted">Use an account you registered with <code>POST /api/v2/auth/register</code>.</p>
+      <form id="login-form">
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="wallet-view" hidden>
+      <div class="row">
+        <h1>Hello, <span id="name"></span></h1>
+        <button id="logout" class="ghost">Sign out</button>
+      </div>
+      <p class="muted">KYC tier <span id="tier"></span></p>
+      <table>
+        <thead><tr><th>Account</th><th class="num">Balance</th></tr></thead>
+        <tbody id="accounts"></tbody>
+      </table>
+      <div class="row">
+        <button id="redeem">Redeem WELCOME500</button>
+        <span id="redeem-result" class="muted" role="status"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="muted">A deliberately vulnerable lab. Everything here is fictional.</footer>
+</body>
+</html>
