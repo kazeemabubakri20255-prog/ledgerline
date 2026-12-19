@@ -3,6 +3,21 @@
 All notable changes to Ledgerline. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [semantic versioning](https://semver.org/).
 
+## 0.3.0 - 2026-12-20
+
+### Added
+
+- **A GraphQL API** at `POST /graphql` (graphql-core), using the same login token or session cookie, with
+  three new challenges:
+  - **GQL1**: introspection reveals `supportLookup`, a staff query with no role check.
+  - **GQL2**: the voucher rate limit counts HTTP requests, so aliases or a batched array try all 10,000
+    codes at once.
+  - **GQL3**: `account(id:)` checks ownership, but `user(username:) { accounts }` doesn't.
+- Secure-mode GraphQL limits: no introspection, no field suggestions, depth 6, 100 fields per query,
+  batches of 5, 10,000-character queries.
+- Saved payees (`beneficiaries`), shown only by the GraphQL API.
+- Write-ups for the three challenges, and 25 tests that run each exploit against both modes.
+
 ## 0.2.0 - 2026-12-11
 
 ### Added

@@ -4,7 +4,8 @@
 
 A deliberately vulnerable API for a fictional digital wallet, built to practise the
 [OWASP API Security Top 10 (2023)](https://owasp.org/API-Security/editions/2023/en/0x11-t10/).
-Each of the ten risks is one challenge with a flag to find.
+Each of the ten risks is one challenge with a flag to find, and a GraphQL API adds three
+GraphQL-specific challenges.
 
 Every vulnerability has a fix in the same codebase. Run the lab in `secure` mode and the same
 exploits fail, so you can compare the broken and fixed code side by side. The test suite proves
@@ -60,6 +61,25 @@ Flags look like `LL{api1_…}`. Check one with `POST /api/v2/lab/flags` and `{"f
 | API9 | Improper Inventory Management | Versions of the API nobody switched off |
 | API10 | Unsafe Consumption of APIs | Payment notifications from Paygate, the fictional payment provider |
 
+### GraphQL
+
+The (fictional) mobile app talks to `POST /graphql` with the same login token. The challenges there are
+about the ways GraphQL differs from REST:
+
+| # | Risk | Where to look |
+| --- | --- | --- |
+| GQL1 | Introspection reveals an unprotected staff query | What the API says about itself |
+| GQL2 | Batching defeats a rate limit | Gift vouchers: 4 digits, 10 tries a minute |
+| GQL3 | Object level authorization missing on a nested path | `account(id:)` is checked. Is every way to an account? |
+
+```bash
+curl -s http://127.0.0.1:8000/graphql -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
+  -d '{"query": "{ me { username accounts { number balance } } }"}'
+```
+
+In secure mode GraphQL also refuses introspection, hides "Did you mean ...?" suggestions and limits
+query depth (6), fields per query (100), batch size (5) and query length.
+
 Hints and full write-ups, with the exploit, why it works and the fix, are in
 [`docs/solutions/`](docs/solutions/). They're spoilers: try first.
 
@@ -79,6 +99,7 @@ ledgerline/
   attacker/           the API8 attacker page, served on another origin
   routes/core.py      registration, profiles (API3), accounts (API1), history (API4)
   routes/business.py  admin (API5), coupons (API6), avatars (API7), v1 (API9), webhooks (API10)
+  graphql_api.py      the GraphQL API (GQL1-GQL3) and its query limits
   db.py               in-memory SQLite and fictional seed data
   flags.py            flags derived from a per-install seed
 tests/                one test per exploit, in each mode
