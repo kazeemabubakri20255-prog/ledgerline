@@ -16,6 +16,9 @@ CHALLENGES = {
     "API8": "Security Misconfiguration",
     "API9": "Improper Inventory Management",
     "API10": "Unsafe Consumption of APIs",
+    "GQL1": "GraphQL: Introspection Reveals an Unprotected Staff Query",
+    "GQL2": "GraphQL: Batching Defeats a Rate Limit",
+    "GQL3": "GraphQL: Object Level Authorization Missing on a Nested Path",
 }
 
 

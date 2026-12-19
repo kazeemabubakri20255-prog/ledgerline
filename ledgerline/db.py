@@ -43,6 +43,11 @@ CREATE TABLE transactions (
     amount INTEGER NOT NULL,
     description TEXT NOT NULL
 );
+CREATE TABLE beneficiaries (
+    id INTEGER PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES accounts(id),
+    label TEXT NOT NULL                        -- saved payee, shown only by the GraphQL API
+);
 CREATE TABLE redemptions (
     id INTEGER PRIMARY KEY,
     user_id INTEGER NOT NULL,
@@ -129,6 +134,15 @@ class Database:
             c.execute(
                 "INSERT INTO accounts (id, user_id, number, balance, memo) VALUES (3, 3, '0099000001', 900000000,"
                 " 'Treasury float')"
+            )
+            c.executemany(
+                "INSERT INTO beneficiaries (account_id, label) VALUES (?, ?)",
+                [
+                    (1, "Chioma Okafor, 0034455667"),
+                    (2, "Lagos Model College fees, 0077889900"),
+                    (2, f"Uncle Tunde, 0066554433 ({f('GQL3')})"),
+                    (3, "Paygate settlement, 0000000001"),
+                ],
             )
             # Ada's long history: enough rows that an uncapped page is expensive (API4).
             c.executemany(

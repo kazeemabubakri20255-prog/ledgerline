@@ -15,6 +15,8 @@ from . import __version__
 from .config import Settings, from_env
 from .db import Database
 from .flags import CHALLENGES, flag, which
+from .graphql_api import AttemptLimiter
+from .graphql_api import router as graphql_router
 from .routes import business, core
 
 WEB_DIR = Path(__file__).parent / "web"
@@ -44,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.db = Database(settings)
     app.state.fetch_transport = None
+    app.state.voucher_limiter = AttemptLimiter()
 
     if vulnerable:
         # API8: any origin may call the API with the user's credentials.
@@ -82,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "mode": settings.mode,
             "docs": "/docs",
             "wallet": "/app/",
+            "graphql": "/graphql",
             "challenges": "/api/v2/lab/challenges",
         }
 
@@ -96,5 +100,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(core.router)
     app.include_router(business.router)
+    app.include_router(graphql_router)
     app.mount("/app", StaticFiles(directory=WEB_DIR, html=True), name="wallet")
     return app
