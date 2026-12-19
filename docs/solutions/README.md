@@ -21,5 +21,9 @@ T=$(curl -s -X POST http://127.0.0.1:8000/api/v2/auth/login -H 'Content-Type: ap
 | API8 Security Misconfiguration | [api8-misconfiguration.md](api8-misconfiguration.md) |
 | API9 Improper Inventory Management | [api9-inventory-management.md](api9-inventory-management.md) |
 | API10 Unsafe Consumption of APIs | [api10-unsafe-consumption.md](api10-unsafe-consumption.md) |
+| GQL1 Introspection reveals an unprotected staff query | [gql1-introspection.md](gql1-introspection.md) |
+| GQL2 Batching defeats a rate limit | [gql2-batching.md](gql2-batching.md) |
+| GQL3 Authorization missing on a nested path | [gql3-nested-bola.md](gql3-nested-bola.md) |
 
-The tests in [`tests/test_challenges.py`](../../tests/test_challenges.py) run every exploit below against both modes.
+The tests in [`tests/test_challenges.py`](../../tests/test_challenges.py) run every REST exploit below against both modes, and
+[`tests/test_graphql.py`](../../tests/test_graphql.py) the GraphQL ones.
