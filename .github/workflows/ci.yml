@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 5 * * 1"   # weekly, for advisories published since the last push
 
 permissions:
   contents: read
@@ -16,8 +18,8 @@ jobs:
       matrix:
         python: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
@@ -30,8 +32,8 @@ jobs:
     # The API8 CORS attack in real Chromium: stolen from the vulnerable build, blocked by the secure one.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install . playwright
@@ -43,7 +45,7 @@ jobs:
     # Build the image, start both modes with docker compose, and exploit API1 and API9 over real HTTP.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker compose up --build -d
       - name: Wait for both containers
         run: |
@@ -70,3 +72,21 @@ jobs:
             -H "Authorization: Bearer $(token 8001)")" = "404"
       - if: always()
         run: docker compose logs
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install as a wheel, on its own
+        run: |
+          python -m venv /tmp/pkg
+          /tmp/pkg/bin/pip install .
+          /tmp/pkg/bin/pip freeze --exclude ledgerline > /tmp/deps.txt
+      - name: Known vulnerabilities (pip-audit)
+        run: |
+          pip install pip-audit
+          pip-audit -r /tmp/deps.txt
