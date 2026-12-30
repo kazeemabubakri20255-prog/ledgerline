@@ -1,10 +1,11 @@
 # Security
 
-Ledgerline is **vulnerable on purpose**. The ten documented challenges are not bugs to report.
+Ledgerline is **vulnerable on purpose**. The thirteen documented challenges (API1-API10 and GQL1-GQL3)
+are not bugs to report.
 
 Please do report:
 
-- A vulnerability that isn't one of the ten challenges, especially one in the Docker setup that lets
+- A vulnerability that isn't one of the challenges, especially one in the Docker setup that lets
   the lab affect the machine running it.
 - A bypass of a fix in **secure** mode. Those fixes are meant to hold, and a bypass is a real finding.
 
